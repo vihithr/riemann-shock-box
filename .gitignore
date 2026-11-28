@@ -1,0 +1,19 @@
+# Generated or cached large artifacts (keep the git repo lightweight)
+stage/box/*.ndjson
+stage/box/tools/*.exe
+stage/box/tools/*.dll
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Evaluation run outputs
+agent-log.jsonl
+*.canonical.jsonl
+*.anchors.json
+*.anchors.md
+
+# OS noise
+.DS_Store
+Thumbs.db

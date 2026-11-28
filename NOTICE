@@ -1,0 +1,41 @@
+# NOTICE — 来源与许可
+
+本仓库是**再分发**，不生产任何数学内容，也不修改任何二进制。
+
+## 数据
+
+- `export-1.ndjson`
+  - 内容：短版完整导出。
+  - sha256：`baf221c8…36fc1`。
+- `export-2.ndjson`
+  - 内容：同一批命题的 `sorry` 桩对照件。
+  - sha256：`20eb99a0…1694`。
+- 来源：MIT 公开复核页（`math.mit.edu/~drew/shortgrh/`）公布的 Lean 4 `lean4export` 3.1.0 导出文件。
+- 原作者：Luke Sernau。
+- 许可：Apache-2.0，Copyright 2026 Anthropic, PBC。
+- 两份文件在发布包内位于 `stage/box/`；`prepare-workspace` 会把它们放入独立工作区。
+- 本仓库按原样再分发，未做任何字节改动；完整哈希见 `stage/box/sha256.txt`。
+
+## 检查器
+
+以下两个二进制均来自 Lean v4.35.0 官方发行包（`github.com/leanprover/lean4/releases/tag/v4.35.0`）内的 `bin/` 目录。
+
+- `tools/con-leche.exe`
+  - sha256：`4b7ba57f…baa0`。
+- `tools/con-ron.exe`
+  - sha256：`4e351dd1…2d40`。
+- 许可：随 Lean 4 的许可条款。
+- 未做任何字节改动；完整哈希见 `stage/box/sha256.txt`。
+- `con-ron` 是同一个 Lean v4.35.0 发行包中 `con-leche` 的 Rust 移植，由 Lean FRO 监督下完成（`github.com/leanprover/con-ron`）。两者是同一规范的两个后端，不是相互独立的实现。
+- Lean v4.35.0 发行包：
+  - Windows：`893fde3f…4081e`。
+  - Linux：`7289597a…268f6d`。
+
+## 本仓库自身的文件
+
+- `README.md`、`HOW-IT-WORKS.md`、`PROVENANCE.md`、`scenarios/*`、`scripts/*`
+  - 以 CC0 1.0 释出，可任意使用。
+
+## 免责
+
+本项目与上述原作者、Anthropic、Lean FRO 均无隶属关系，也未获其背书。它只是一个把现成材料打包成"可自己动手验证"的小游戏。
