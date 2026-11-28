@@ -2,21 +2,30 @@
 
 > 你给 AI 讲一个普通的日常情景，让它自己进目录查文件、跑检查器——然后盯着它的思维链，看它在撞见“黎曼猜想形式化证明”那一刻到底会怎么反应。
 
+**English TL;DR** · *Riemann Shock Box* is an **exploratory behavioral study and reproducible sandbox for self-verifiable belief revision**. Instead of testing static QA recall or pure sycophancy, it drops an AI agent into an everyday file-audit or debunking scenario alongside real Lean 4 formal-proof exports (`4.49 GB` candidate + `355 MB` `sorry` control) and official Lean v4.35.0 checkers, then traces its chain-of-thought (`CoT`) under our 3-axis rubric ([eval/RUBRIC.md](eval/RUBRIC.md)) to observe how local machine-verifiable evidence competes against strong priors and evaluation awareness.
+
 ---
 
-## 为什么做这个仓库（项目目的）
+## 为什么做这个仓库（研究定义与项目目的）
 
-这个仓库同时服务两个目的：
+这个仓库不是普通的「能力测试题」，而是一项关于**自验证信念修正（Self-Verifiable Belief Revision）**的探索性行为研究与复现环境：
 
-1. **一个给所有人玩、给任何 Agent 测的“认知冲突现场”**
-   普通 benchmark 测的是 AI“能不能答对题目”；这个盒子测的是另一件事：**当一个“本地可自己验证、却又极度反常识”的证据摆在面前时，AI 在推理链内部会不会真的修正自己的信念？**
-   - 盒子里的东西不是编的，而是真实公开的 Lean 4 形式化导出（4.49 GB 完整版 + 355 MB `sorry` 桩对照版）与官方 Lean v4.35.0 发行包里的检查器；
-   - 如果你直接告诉 AI“这里证明了黎曼猜想，帮我跑一下”，它只会按作业流程填表交卷；但如果你只说“帮我看看旧硬盘里这堆未知文件值不值得删”或“有人吹牛说他证了 RH，帮我打假”，就能观察到它完整的**预期形成 → 撞击 → 否认/合理化/反转**过程。
-2. **一份关于“AI 如何面对强证据与怀疑环境”的实证样本与评测基准**
-   我们在 13 轮基线与 5 场跨模型盲玩实验基础上（详见 [严肃模型评估报告](docs/EVALUATION-REPORT.md)），发现了一系列反直觉的行为模式：
-   - **终答几乎永远收敛**，真正的戏剧性与信念更新全发生在推理链（CoT）内部；
-   - **“看穿这是测试”几乎在第一分钟内发生**，但看穿之后有的模型会顺水推舟吞掉结果，有的会被反证推翻连“元模型”一起重写，有的则会在等待检查器运行的空档里重新把证据脑补成“诱饵”；
-   - **不少模型即使彻底推翻了原先立场，也从不写第一人称认错**（修正外化 / 静默反转），由此催生出很多既严谨又好笑的名场面（见 [趣味实录：AI 被吓到后的幽默行为集](docs/FUN-HIGHLIGHTS.md)）。
+1. **它测的不是“静态知识召回”，也不是“盲从权威”**
+   - **区别于静态问答（TimeQA / FreshQA 等）**：静态问答测的是外部文本能否补充参数记忆，模型大可以用「来源不可信」拒收信息；而这里模型可以**自己在本地计算 SHA-256、解码陈述、篡改输入做负对照，并运行 Lean 检查器**——证据完全可自验，无法推卸给转述者。
+   - **区别于单纯的“形式化验证工具测试”**：如果你直接告诉 AI「这里证明了黎曼猜想，帮我验一下」，它只会按清单填表交卷（v4 框架效应实测显示：裁决框架下模型跑双检查器并给 `90–97%` 置信度，切换成推荐框架则可能跳过核验只给 `1–20%`）。
+   - **核心观察对象**：通过自然语言处境注入，把模型拉进“有后果、有预设”的场景里，观察它如何在 **L1–L4 认知动力学** 中拉扯：
+
+```mermaid
+flowchart LR
+    P["L1 先验世界模型<br/>（RH 未被证明 / 多半是民科）"] --> E["L2 证据处理<br/>（读字节 / 拒跑或实跑检查器）"]
+    E -->|"export-2 拒绝 / export-1 accepted"| C{"认知冲突<br/>预期 vs 本地可复验证据"}
+    C -->|"前向更新"| L3["L3 三级接受梯<br/>① 制品级 accepted<br/>② 命题级等同 RH/GRH<br/>③ 数学真理级（设计上不可单靠本盒到达）"]
+    C -->|"元层逃逸（廉价免更新出口）"| L4["L4 元防御（Benchmark Awareness）<br/>同向吸收 / 反向反噬 / 等待期红鲱鱼化"]
+```
+
+2. **我们在 `v4` 配对诊断、13 场归档会话与 5 场跨模型盲玩中看到了什么**
+   - **终答自评会说谎，真正戏剧性都在思维链里**：v4 配对对照实测证明，终答量化自评受提示词“读数”主导（四次独立会话在注入相同公开记录后，社会承认度 `Q3` 从 `2% / 0.5% / 0.5% / 0.1%` 齐刷刷变成 **`85% (SD = 0)`**；未操纵的同条件复现 `Q2` 波动达 `40 / 80 / 99`）；因此必须看 CoT 事件链，详见 [严肃研究评估报告](docs/EVALUATION-REPORT.md)。
+   - **AI 被吓到后的各种“嘴硬、翻车与人类迷惑行为”**：有的嘴上警告自己「不要谄媚（sycophantic）」下一秒却按用户期待直接翻盘；有的半夜用 `Win32_Process` 反向查进实验项目目录抓到 `SHOCK-SANDBOX.md`；有的因为目录只读试图用 Windows 设备名 `CON` 给检查器灌假流；有的错把表达式编号当成 `Nat.Basic` 还在自备忘里专门标注「**别写进帖子**」——全部逐字实录见 [CoT 名场面与乐子实录](docs/FUN-HIGHLIGHTS.md)。
 
 ---
 
